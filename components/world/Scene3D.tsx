@@ -78,16 +78,16 @@ function Pillar({ x, z, stone }: { x: number; z: number; stone: THREE.Texture | 
   return (
     <group position={[x, 0, z]}>
       <mesh position={[0, 2.85, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.48, 0.68, 5.7, 12]} />
-        <meshStandardMaterial color="#29272a" roughness={0.92} metalness={0.12} />
+        <cylinderGeometry args={[0.48, 0.68, 5.7, 24]} />
+        <meshStandardMaterial map={stone} color="#aaa39a" roughness={0.96} metalness={0.02} />
       </mesh>
       <mesh position={[0, 5.75, 0]} castShadow>
         <boxGeometry args={[1.5, 0.32, 1.5]} />
-        <meshStandardMaterial color="#3b3535" roughness={0.84} />
+        <meshStandardMaterial map={stone} color="#91877c" roughness={0.95} />
       </mesh>
       <mesh position={[0, 0.18, 0]} castShadow>
         <boxGeometry args={[1.55, 0.36, 1.55]} />
-        <meshStandardMaterial color="#171619" roughness={0.9} />
+        <meshStandardMaterial map={stone} color="#756d65" roughness={0.98} />
       </mesh>
       <mesh position={[0, 0.43, 0]} castShadow>
         <cylinderGeometry args={[0.72, 0.72, 0.18, 12]} />
@@ -162,7 +162,8 @@ function Architecture({
     floor === "SECOND" ? "#b39ad5" :
     floor === "BASEMENT" ? "#8b9aa6" :
     "#d89a55");
-  const windowAccent = gallerySecondaryAccent ?? (floor === "THIRD" ? "#6b5837" : "#303b4b");\n  const stone = useCastleStoneTexture();
+  const windowAccent = gallerySecondaryAccent ?? (floor === "THIRD" ? "#6b5837" : "#303b4b");
+  const stone = useCastleStoneTexture();
 
   return (
     <group>
@@ -226,6 +227,20 @@ function Architecture({
         <boxGeometry args={[0.12, 3.1, 0.08]} />
         <meshStandardMaterial color="#65543e" metalness={0.8} roughness={0.4} />
       </mesh>
+
+      {/* Repeating stone vault ribs create a high Gothic ceiling rhythm. */}
+      {[-10.5, -5.25, 0, 5.25, 10.5].map((z) => (
+        <group key={"vault-rib-" + z} position={[0, 5.78, z]}>
+          <mesh position={[-4.5, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <torusGeometry args={[4.5, 0.13, 10, 32, Math.PI]} />
+            <meshStandardMaterial map={stone} color="#716960" roughness={0.98} />
+          </mesh>
+          <mesh position={[4.5, 0, 0]} rotation={[0, 0, -Math.PI / 2]}>
+            <torusGeometry args={[4.5, 0.13, 10, 32, Math.PI]} />
+            <meshStandardMaterial map={stone} color="#716960" roughness={0.98} />
+          </mesh>
+        </group>
+      ))}
 
       {/* Tall, restrained stained-glass panels. */}
       {[-5.1, 5.1].map((x) => (
@@ -451,8 +466,8 @@ function PlayerController({
 
     cameraGoalRef.current.set(
       player.position.x,
-      player.position.y + 2.75,
-      player.position.z + 6.2,
+      player.position.y + 1.68,
+      player.position.z + 0.08,
     );
     if (reducedMotion) {
       camera.position.copy(cameraGoalRef.current);
@@ -480,19 +495,7 @@ function PlayerController({
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       <group ref={playerRef} position={[0, 0, 8]}>
-        <mesh position={[0, 0.98, 0]} castShadow>
-          <capsuleGeometry args={[0.3, 0.85, 5, 8]} />
-          <meshStandardMaterial color="#151316" roughness={0.86} />
-        </mesh>
-        <mesh position={[0, 1.72, 0]}>
-          <sphereGeometry args={[0.2, 12, 12]} />
-          <meshStandardMaterial color="#262126" roughness={0.8} />
-        </mesh>
-        <mesh position={[0, 1.75, -0.18]}>
-          <sphereGeometry args={[0.045, 8, 8]} />
-          <meshBasicMaterial color="#c7a36a" />
-        </mesh>
-        <pointLight position={[0, 1.6, 0]} color="#bd9860" intensity={0.12} distance={2.5} />
+        <pointLight position={[0.18, 1.25, -0.25]} color="#bd9860" intensity={0.18} distance={3.2} />
       </group>
     </>
   );
