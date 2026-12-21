@@ -1,15 +1,34 @@
-# NetherSpirit Bot — source backup
+# NetherSpirit — Telegram Bot
 
-This repository is the independent source backup for the existing Telegram bot `@NetherSpirit_bot` used by Netherworld Castle.
+Standalone Next.js webhook service for the Netherworld Castle Telegram bot (@NetherSpirit_bot).
 
-The active production backend lives in `thenetherking09/NETHERWORLDDOMAINMAIN` and runs on the Castle's Vercel deployment. This repository preserves a copy of the bot's webhook, event processing, private audit migration, and webhook setup documentation.
+## Runtime
 
-## Important
+- Node.js 22+
+- Next.js 16 / React 19
+- Supabase JS for the private operations-event log
+- Telegram Bot API
 
-- This is a backup source repository, not a second active bot deployment.
-- Do not deploy this repository with the same Telegram bot token while the Castle webhook is active. Telegram permits one webhook per bot token; setting another webhook would replace the production endpoint.
-- Do not commit Telegram bot tokens, webhook secrets, owner chat IDs, or Supabase credentials.
-- Synchronize changes from the reviewed Castle source branch.
-- Telegram only delivers updates the bot is entitled to receive. It cannot read personal conversations between other users or chats where it is not present.
+## Required environment
 
-See [Telegram operations](docs/telegram-operations.md).
+See `.env.example`. Set `TELEGRAM_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `NEXT_PUBLIC_SUPABASE_URL`, and `SUPABASE_SECRET_KEY` (or `SUPABASE_SERVICE_ROLE_KEY`). Configure the owner and monitored chat IDs only when needed.
+
+## Local checks
+
+```bash
+npm install
+npm run typecheck
+npm run build
+```
+
+## Webhook
+
+Deploy this service to a dedicated HTTPS endpoint, then run `npm run webhook:set` with `TELEGRAM_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, and `NEXT_PUBLIC_SITE_URL` configured.
+
+**Important:** a Telegram bot token has one active webhook URL. Do not set a webhook for this repository while the main Castle deployment is still using the same token. Move the webhook deliberately during cutover.
+
+Telegram only sends messages from chats the bot is a member of and is permitted to receive. Group privacy settings and administrator status affect delivery.
+
+## Scope
+
+This repository contains Telegram webhook and event-processing code only. The castle website and 3D environment pipeline live in their own repositories.
